@@ -3,7 +3,7 @@ title: New font project
 section: sources
 order: 105
 summary: The procedure to start a source repository from the project template, manually or with a coding agent and a specimen image.
-introduction: "A new font starts from the <a href=\"https://github.com/fontgarden/font-project-template\">Font.Garden project template</a>. The template is a source repository with the Font.Garden tools, the checks and the instructions for agents. It contains a font with two glyphs. Use this chapter first for a new project."
+introduction: "A new font starts from the <a href=\"https://github.com/fontgarden/font-project-template\">Font.Garden project template</a>. The template is a source repository with the Font.Garden tools, the checks and the instructions for agents. Its starter font contains .notdef, space and nonbreaking space. Use this chapter first for a new project."
 background: [tools]
 next: [specimen, sources]
 ---
@@ -22,6 +22,14 @@ next: [specimen, sources]
 4. Add glyphs. Draw them in the UFO, or trace them from a specimen image.
 
 `make customize` replaces the placeholder family name, designer and repository URL in the sources, the documents and the file names. Run it once, before the first glyph.
+
+## Update an existing family
+
+Work on a branch of the family’s own repository. The shared tools expect `sources/config.yaml` to name the family’s UFO or designspace. Point the build recipe at its existing sources and keep the design settings and Git history. `make customize` is a one-time step for an unnamed starter.
+
+1. Compare the family’s Makefile and requirements files with the current template. Use the template’s fgtools commit in both `requirements.in` and `requirements.txt`, and run `make setup`.
+2. Bring over the proof target and the site target’s proof dependency. Preserve any family-specific proof command, sample text, brand and custom layouts. You can also try the shared command directly after `make build` with `.venv/bin/fgtools proofs`. If a family already writes these proof filenames, render the two versions in separate worktrees to compare them.
+3. Run `make proofs` with a fresh build. Open `output/proof/index.html` and read the Print and Full PDFs, each with and without its grid. If the family publishes on Pages, run `make site` locally and check the proof links and the existing specimen from the site index.
 
 ## Start from a specimen image with an agent
 

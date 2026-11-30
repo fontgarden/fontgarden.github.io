@@ -51,7 +51,7 @@ The layout is the layout of the Google Fonts project template, with the Font.Gar
 | `Style.designspace` | The masters, the axes and the named instances. A project with one master has no designspace. |
 | `config.yaml` | The recipe of the gftools builder. A project is a directory that contains this file. |
 | `held-out-glyphs.toml` | The cases of the drafting evaluation. |
-| `proof-samples.toml` | Optional. Text samples for the web proof and for the proof view and the Proof section of Runebender. |
+| `proof-samples.toml` | Optional. Family-specific text samples for proofs and for the Proof section of Runebender. |
 | `specimen/` | Optional. The specimen image and `labels.json`, for a font traced from a specimen. |
 
 Only drawn `<source>` masters are training data. Instances are not. Generated files go to `output/`, which Git ignores.

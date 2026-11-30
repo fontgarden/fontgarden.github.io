@@ -12,7 +12,7 @@ next: [learning, build, dataset]
 
 1. A model or an agent drafts only the glyphs that the designer names, in the masters that the designer names.
 2. A draft is a Runebender proposal, or a glyph in the source with a purple mark.
-3. Commit the draft before the designer edits it. The Git history then holds the two versions.
+3. The designer can record the purple draft before editing it, so Git holds both versions. Agents commit or push only when the designer asks.
 4. The designer corrects the draft on the 2-unit grid and grades it: red, orange, yellow or green.
 5. A green contour glyph is frozen. A change to a component donor also changes each glyph that uses it. Thus the donor of a green glyph is also frozen.
 

@@ -97,22 +97,9 @@ Four of the checks are also in a Rust plugin for Fontspector, [fontspector-fontg
 
 ## Proofs
 
-`make proof` builds the fonts and writes the print proof to `output/proof/proof.pdf`. The proof has these pages:
+Run `make proofs` after saving source changes. It builds the font and writes a review index at `output/proof/index.html`. Open Print for a reading proof and Full to inspect the detailed checks. Each has a second PDF with the red layout grid over the same pages. Compare the clean and grid editions at the same page number.
 
-- the facts of the font
-- the character set
-- the scale of sizes
-- text at 8 and 16 points
-- spacing strings
-- kerning pairs and figures
-- diacritics
-- the weight axis
-- the short lines of `sources/proof-samples.toml`
-- the joining forms and the marks of the Arabic script
-
-Each script and each master has its pages, and a font shows only the pages that it has the glyphs for. The command is `fgtools media --proof`. It uses the layout system of [Proofs and media](/docs/media/). Print the proof to judge the color of the text.
-
-fgtools and the project template are behind Virtua Grotesk for this command. Virtua Grotesk has `make proofs`, from its own `sources/proof_review.py`. That command writes a Print Proof and a Full Proof to `output/proof/`, each also with the red grid. The command is not in fgtools at this time.
+`make proof` still writes the individual proof at `output/proof/proof.pdf`. See [Proofs and media](/docs/media/) for page selection and the Pages site.
 
 `make proof-web` builds the fonts and serves them beside the fonts in `reference-fonts/`, in a browser, at one em size and weight. It has four modes: Compare, Toggle between two builds, Waterfall, and Text. If a reference font does not have a glyph, the proof shows the missing code points. It does not use a fallback font.
 

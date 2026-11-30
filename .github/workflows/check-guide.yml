@@ -31,6 +31,19 @@ jobs:
         with:
           repository: eliheuer/virtua-grotesk
           path: checkouts/reference
-      - run: >
+      - name: Check current tools
+        run: >
           python3 scripts/check_guide.py --tools checkouts/tools
           --template checkouts/template --reference checkouts/reference
+      - name: Check the tools installed by the template
+        working-directory: checkouts/template
+        run: |
+          read_pin() { sed -nE 's|^fgtools @ git\+https://github\.com/fontgarden/fgtools@([0-9a-f]{40})$|\1|p' "$1"; }
+          pin=$(read_pin requirements.txt)
+          test -n "$pin" && test "$pin" = "$(read_pin requirements.in)" || {
+            echo "Pin fgtools to the same full commit in both template requirements files." >&2
+            exit 1
+          }
+          git -C ../tools fetch --depth=1 origin "$pin"
+          git -C ../tools checkout --detach "$pin"
+          python3 ../../scripts/check_guide.py --tools ../tools --template . --reference ../reference

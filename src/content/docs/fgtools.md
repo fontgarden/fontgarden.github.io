@@ -38,7 +38,8 @@ Most tools only read the UFO sources. These commands change them, and say so: `f
 | `fgtools edit` | | Changes a glyph with a calculated operation: an edge moved to a coordinate, the sidebearings, or a mirrored copy of a donor. It marks the glyph purple and refuses a green glyph. |
 | `fgtools check-repository` | `make test` | Checks that each tracked file has a place in the layout. Checks that each file and each `make` target that a document names exists. Checks that a `## Contents` chapter lists the chapters of its document. |
 | `fgtools media` | `make media`, `make copy-format` | Renders the marketing media of the project: each format on each of its canvases, as images, carousels and video. Every picture is laid out on the lattice of the typeface and checked before DesignBot draws it. `make specimen` runs it with `--specimen` and writes the print specimen, and `make proof` runs it with `--proof` and writes the print proof. Each is one PDF of A4 pages. The canvases and the default formats are in fgtools. The brand of the font and the formats of this font only are in the project. |
-| `fgtools site` | `make site` | Collects the print specimen, the print proof and the marketing media into `output/site/`. The CI of a project publishes this folder on GitHub Pages, so that no rendered file is tracked in Git. |
+| `fgtools proofs` | `make proofs` | Writes Print and Full proofs, each clean and with a red grid, and a local index at `output/proof/index.html`. Optional page names select the diagnostic pages in Full. |
+| `fgtools site` | `make site` | Collects the proof index and PDFs, print specimen and available media into `output/site/` for GitHub Pages. |
 | `fgtools proof-web` | `make proof-web` | Serves the font beside the reference fonts in a browser. |
 | `fgtools draft-weights` | `make masters` in Virtua Grotesk | Drafts the masters of more weights, for example Thin and Black, from two masters and the stroke targets in `CONTEXT.md`. Writes to `output/weights/`. With `--write`, updates the calculated glyphs of these masters in `sources/` and keeps the glyphs that a person corrected. |
 | `fgtools draft-optical-size` | `make masters` in Virtua Grotesk | Drafts the masters of the large optical size from the masters of the small one, with the spacing rule in `CONTEXT.md`. Writes to `output/optical-size/`, and to `sources/` with `--write`. |
@@ -55,7 +56,7 @@ For a straight stroke, add `--edge-track GLYPH X1 Y1 X2 Y2` to the word proof. C
 
 ## The pin
 
-`requirements.txt` of a source repository pins fgtools to a commit. To use a newer version, change the commit in `requirements.in` and `requirements.txt`, then run `make setup`.
+`requirements.txt` of a source repository pins fgtools to a commit. To use a newer version, change the commit in `requirements.in` and `requirements.txt`, then run `make setup`. See [Update an existing family](/docs/start/#update-an-existing-family) for adopting the proof workflow.
 
 ## A change to a tool
 

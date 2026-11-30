@@ -115,7 +115,8 @@ the chapter that describes it in the same session:
 repositories. Give the path of each checkout; the example assumes they are
 beside this one. It fails when a chapter names an `fgtools` command or a `make`
 target that does not exist, and when a command or a template target has no
-chapter. CI runs it on each push and each Monday.
+chapter. CI checks both current fgtools and the exact commit installed by the
+template on each push and each Monday.
 
 ```
 python3 scripts/check_guide.py --tools ../fgtools \

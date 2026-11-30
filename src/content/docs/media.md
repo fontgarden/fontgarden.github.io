@@ -2,8 +2,8 @@
 title: Proofs and media
 section: production
 order: 330
-summary: The print proof, the print specimen, the technical images and the marketing media of a font, with their layout system.
-introduction: "A project from the template renders its proof, its specimen and its marketing media with three commands. Each picture uses the lattice of the typeface for its layout, and a checker examines each layout before DesignBot draws it. Git does not track a rendered file."
+summary: The proof review index, print specimen and marketing media of a font, with their layout system.
+introduction: "A project from the template has a review index for its proof PDFs, a print specimen and marketing media. Each picture uses the lattice of the typeface for its layout, and a checker examines each layout before DesignBot draws it. Git does not track a rendered file."
 background: [build, qa]
 next: [learning]
 ---
@@ -14,11 +14,12 @@ This chapter is a specification. The column State says what is built. Where it s
 
 | Output | Reader | Command | State |
 | --- | --- | --- | --- |
-| Print proof | The designer, to find faults | `make proof`, which runs `fgtools media --proof` | Built, 13 pages |
+| Print and Full proofs, clean and with grid | The designer | `make proofs` | Four PDFs and a local index |
+| Individual proof | The designer checking selected pages | `make proof`, which runs `fgtools media --proof` | PDF |
 | Print specimen | A reader, on paper | `make specimen`, which runs `fgtools media --specimen` | Built |
 | Marketing media | The public, on social platforms | `make media`, which runs `fgtools media` | Built, 9 formats |
 | Technical images | A reader of a README or an article | The format `glyph` of the media | Built, 1 format |
-| All of them | GitHub Pages | `make site`, which runs the three commands and then `fgtools site` | Built |
+| All of them | GitHub Pages | `make site`, which collects the rendered files with `fgtools site` | Built |
 
 DesignBot draws all of them. A glyph looks the same in the proof, in the specimen and in a video.
 
@@ -59,9 +60,9 @@ A layout with a fault is not written. The command names each fault and stops wit
 | The numbers of the lattice | `CONTEXT.md` of the project, the `[layout]` block | Yes |
 | The brand: the colors and the texts | `documentation/media/brand.toml` | Yes |
 | The caption, the alternative text and the canvases of a format | `documentation/media/formats.toml`, optional | Yes |
-| The texts of the print proof | `sources/proof-samples.toml`, optional. The web proof uses the same file. | Yes |
+| The texts of the proofs | `sources/proof-samples.toml`, optional. The web proof uses the same file. | Yes |
 | A layout that only this font has | A Python file in `documentation/media/images/`, `carousels/` or `videos/`, optional. The folder says what the format makes. | Yes |
-| The rendered files | `output/media/` and `output/specimen/`, which Git ignores | Not tracked |
+| The rendered files | `output/proof/`, `output/media/` and `output/specimen/`, which Git ignores | Not tracked |
 
 A new project has `brand.toml` only, and gets every default format. An improvement of a default format reaches every font with the next version of fgtools. To change a layout for one font, `fgtools media --copy` with the name of the format copies the default script into the project.
 
@@ -100,7 +101,9 @@ The platforms change their safe areas each year, so they are data in `fgtools/me
 
 ## The print proof
 
-The print proof is for the designer. The shared fgtools generator uses the page formats below.
+Run `make proofs` from the project root and open `output/proof/index.html`. Print and Full each come in two versions. Print gives you a light page with a family overview and reading samples the font can set. Full adds detailed checks on a dark background for screen review. The red-grid PDF of each has the same page sequence as its clean PDF, so you can check margins and alignment by page number. The index and PDF links work when you open the file directly.
+
+The optional `PAGE` argument selects the extra diagnostic formats in Full. The individual proof command, `make proof`, also uses the page formats below.
 
 Virtua Grotesk adds a project-specific Print Proof for reading. Each named weight has one page per script. The upper half sets a passage without diacritics and the lower half repeats the same words with the same line breaks. Arabic uses vowel marks, Hebrew uses vowel points, and the Latin sample uses English words that can take accents, such as “café” and “résumé”. Read across the two sizes to check weight and down the page to check mark placement. The Full Proof opens with these pages and continues with detailed checks.
 
@@ -124,14 +127,17 @@ The print specimen is the formats `release`, `text`, `words`, `weights`, `script
 
 ## A part only
 
-Each of the three commands makes all of its outputs, or the part that you name.
+To render part of a proof, specimen or media set, give the relevant command a page, format or canvas.
 
 | Wanted | Command |
 | --- | --- |
 | The names of the formats, the canvases and the pages | `make formats` |
-| Some pages of the print proof | `make proof PAGE="spacing kerning"` |
+| Selected checks in Full, with the complete Print proof | `make proofs PAGE="spacing kerning"` |
+| Some pages of the individual proof | `make proof PAGE="spacing kerning"` |
 | Some pages of the print specimen | `make specimen PAGE=words` |
 | One kind of media: `images`, `carousels` or `videos` | `make media FORMAT=videos` |
+| Shared layouts using the family’s branding | `make media-generic` |
+| Layouts supplied by the family | `make media-custom` |
 | Some formats | `make media FORMAT="words glyph"` |
 | One format on one canvas | `make media FORMAT=weight-axis CANVAS=landscape` |
 | The technical image | `make media FORMAT=glyph` |
@@ -156,7 +162,7 @@ Beside each render is a JSON record: the format, the canvas, the size, the capti
 | 2. Check | The checker verifies each layout against the rules | Built |
 | 3. Plot | DesignBot draws the layouts | Built |
 | 4. Review | The designer reads the review page | Page built, approval planned |
-| 5. Publish | CI runs `make site`: it renders the proof, the specimen and the media, `fgtools site` collects them into `output/site/`, and CI publishes that folder on GitHub Pages. Turn Pages on once in the settings of the repository, with the source "GitHub Actions". | Built |
+| 5. Publish | CI runs `make site` to render the proofs, specimen and media. Open `output/site/index.html` to check the links before CI publishes that folder on GitHub Pages. Turn Pages on once in the settings of the repository, with the source "GitHub Actions". | Built |
 | 6. Post | Posts with a caption, alternative text and a link for each platform, and a record of what was posted | Planned |
 
 ## Decisions of a person
@@ -181,4 +187,4 @@ Each platform encodes a file again. The export for a platform follows from the c
 
 Mastodon encodes video at a low bit rate that damages thin strokes, so a still image is better there.
 
-Virtua Grotesk’s `make x-animation` renders clean, red-grid and CRT versions. The specimen index lists all three under X Animations. Its DesignBot script uses `renderer.set_crt(true)` for the CRT export.
+If the family has DesignBot scripts in `documentation/media/x/animations/`, run `make x-animation` and then `make proofs` to include the resulting `output/x/*.mp4` clips in the local index. The template also renders these scripts when making the full media set or site. Virtua Grotesk’s `make x-animation` renders clean, red-grid and CRT versions. The specimen index lists all three under X Animations. Its DesignBot script uses `renderer.set_crt(true)` for the CRT export.
