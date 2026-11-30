@@ -56,7 +56,25 @@ For a straight stroke, add `--edge-track GLYPH X1 Y1 X2 Y2` to the word proof. C
 
 ## The pin
 
-`requirements.txt` of a source repository pins fgtools to a commit. To use a newer version, change the commit in `requirements.in` and `requirements.txt`, then run `make setup`. See [Update an existing family](/docs/start/#update-an-existing-family) for adopting the proof workflow.
+`requirements.txt` of a source repository pins fgtools to a commit. To use a newer version, change the commit in `requirements.in` and `requirements.txt`, then run `make setup`. The template’s setup recipe compares the installed commit with the pin and reinstalls fgtools when they differ. Two commits can both report version `0.1.0`.
+
+If an older family uses its own setup recipe, install its updated requirements as usual. Then refresh fgtools and its tool binaries.
+
+```sh
+pin=$(sed -n '/^fgtools @ /p' requirements.txt)
+.venv/bin/python -m pip install --no-deps --force-reinstall "$pin"
+.venv/bin/fgtools install-tools
+```
+
+Check the commit shown by pip against the one in the lockfile, then check that the proof command is available.
+
+```sh
+grep '^fgtools @ ' requirements.txt
+.venv/bin/python -m pip freeze | grep '^fgtools @ '
+.venv/bin/fgtools proofs --help
+```
+
+See [Update an existing family](/docs/start/#update-an-existing-family) for the proof and site targets.
 
 ## A change to a tool
 
