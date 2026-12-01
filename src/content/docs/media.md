@@ -161,7 +161,7 @@ canvases = ["landscape", "portrait", "vertical"]
 alt = "The family name moves between its narrow and wide forms."
 ```
 
-To start a family film from a shared design, use `fgtools media --copy 002 --as myface-002`. The new ID lets both designs appear together. Copying a layout under its original ID deliberately replaces that design in the family.
+To start a family film from a shared design, run `make copy-format FORMAT=002 AS=myface-001` (the shared command is `fgtools media --copy 002 --as myface-001`). The new ID lets both designs appear together. Copying a layout under its original ID deliberately replaces that design in the family.
 
 After building the font, render a single edition and package the current index.
 
@@ -229,7 +229,8 @@ To render part of a proof, specimen or media set, give the relevant command a pa
 | One format on one canvas | `make media FORMAT=weight-axis CANVAS=landscape` |
 | The technical image | `make media FORMAT=glyph` |
 | The pictures with the lattice drawn on them | `make media LATTICE=1` |
-| A copy of a default format, to change it for this font | `make copy-format FORMAT=words` |
+| A family version alongside the shared format | `make copy-format FORMAT=002 AS=myface-001` |
+| A family override of the shared format | `make copy-format FORMAT=words` |
 
 A part of the proof or of the specimen is written to the file of the whole one. The render targets build the font first by default. With a current font build, `make media NO_BUILD=1 FORMAT=weight-axis CANVAS=portrait` renders just the portrait animation and refreshes the combined index. Existing proofs and other canvases stay available.
 
