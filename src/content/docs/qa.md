@@ -97,7 +97,7 @@ Four of the checks are also in a Rust plugin for Fontspector, [fontspector-fontg
 
 ## Proofs
 
-Run `make proofs` after saving source changes. It builds the font and writes a review index at `output/proof/index.html`. Open Print for a reading proof and Full to inspect the detailed checks. Each has a second PDF with the red layout grid over the same pages. Compare the clean and grid editions at the same page number.
+Run `make proofs` after saving source changes. It builds the font and refreshes the combined review index at `output/index.html`. Open Print for a reading proof and Full to inspect the detailed checks. Each has a second PDF with the red layout grid over the same pages. Compare the clean and grid editions at the same page number.
 
 `make proof` still writes the individual proof at `output/proof/proof.pdf`. See [Proofs and media](/docs/media/) for page selection and the Pages site.
 

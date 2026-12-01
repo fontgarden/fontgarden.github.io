@@ -39,7 +39,9 @@ Most tools only read the UFO sources. These commands change them, and say so: `f
 | `fgtools check-repository` | `make test` | Checks that each tracked file has a place in the layout. Checks that each file and each `make` target that a document names exists. Checks that a `## Contents` chapter lists the chapters of its document. |
 | `fgtools media` | `make media`, `make copy-format` | Renders the marketing media of the project: each format on each of its canvases, as images, carousels and video. Every picture is laid out on the lattice of the typeface and checked before DesignBot draws it. `make specimen` runs it with `--specimen` and writes the print specimen, and `make proof` runs it with `--proof` and writes the print proof. Each is one PDF of A4 pages. The canvases and the default formats are in fgtools. The brand of the font and the formats of this font only are in the project. |
 | `fgtools proofs` | `make proofs` | Writes Print and Full proofs, each clean and with a red grid, and a local index at `output/proof/index.html`. Optional page names select the diagnostic pages in Full. |
-| `fgtools site` | `make site` | Collects the proof index and PDFs, print specimen and available media into `output/site/` for GitHub Pages. |
+| `fgtools index` | `make index` | Indexes the finished proofs, specimen, marketing media and family pages at `output/index.html`. It reads existing files and can also run before the first render. |
+| `fgtools workflow-status` | | Compares the fgtools pins in named project checkouts with the template’s pin. |
+| `fgtools site` | `make site` | The command packages existing proofs, family pages, specimen and media with their shared index in `output/site/`. The Make target renders the collections first for Pages. |
 | `fgtools proof-web` | `make proof-web` | Serves the font beside the reference fonts in a browser. |
 | `fgtools draft-weights` | `make masters` in Virtua Grotesk | Drafts the masters of more weights, for example Thin and Black, from two masters and the stroke targets in `CONTEXT.md`. Writes to `output/weights/`. With `--write`, updates the calculated glyphs of these masters in `sources/` and keeps the glyphs that a person corrected. |
 | `fgtools draft-optical-size` | `make masters` in Virtua Grotesk | Drafts the masters of the large optical size from the masters of the small one, with the spacing rule in `CONTEXT.md`. Writes to `output/optical-size/`, and to `sources/` with `--write`. |
@@ -71,14 +73,29 @@ Check the commit shown by pip against the one in the lockfile, then check that t
 ```sh
 grep '^fgtools @ ' requirements.txt
 .venv/bin/python -m pip freeze | grep '^fgtools @ '
-.venv/bin/fgtools proofs --help
+.venv/bin/fgtools index --help
 ```
 
 See [Update an existing family](/docs/start/#update-an-existing-family) for the proof and site targets.
 
 ## A change to a tool
 
-1. Make the change in fgtools, with a test.
-2. Run the tests of the package. To run them on a real project too, set `FONTGARDEN_TEST_PROJECT` to its root.
-3. Update the pin in each font repository that needs the change.
-4. Update the chapter of this guide that describes the command.
+1. Change the shared command, renderer or index layout in fgtools and run its tests. A family owns its sources, brand, samples and custom proof code. Its Makefile calls the shared command. This lets one layout fix flow through a pin update.
+2. To try a layout edit in several families, use their existing environments and point Python to the working copy of fgtools. Run this from the parent directory of the three checkouts, or set the paths to your own checkouts. Each family must have the new `index` target. Each call refreshes that family's `output/index.html` from the proofs and media already on disk.
+
+   ```sh
+   tools_dir=$(cd fgtools && pwd)
+   PYTHONPATH="$tools_dir" make -C blocksync index
+   PYTHONPATH="$tools_dir" make -C virtua-grotesk index
+   ```
+
+   Open both pages and check the family-specific links. Test a fresh project from the template as well. Render one format, then confirm that the page still links the other existing files.
+3. After the shared revision is available, pin the tested commit in both template requirements files. Bring that pin into family repositories as they are updated. Use the [existing-family procedure](/docs/start/#update-an-existing-family) to preserve each family’s work.
+4. From a project with the new tools installed, audit the checkouts you want to compare. Supply the paths for your machine. The command reads their pins and leaves the checkouts alone.
+
+   ```sh
+   .venv/bin/fgtools workflow-status --template ../font-project-template ../blocksync ../virtua-grotesk
+   ```
+
+   A matching pin confirms the shared software revision. Also check each family’s actual index and custom links after an update.
+5. Update the chapter of this guide that describes the command.

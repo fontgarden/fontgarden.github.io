@@ -3,7 +3,7 @@ title: Proofs and media
 section: production
 order: 330
 summary: The proof review index, print specimen and marketing media of a font, with their layout system.
-introduction: "A project from the template has a review index for its proof PDFs, a print specimen and marketing media. Each picture uses the lattice of the typeface for its layout, and a checker examines each layout before DesignBot draws it. Git does not track a rendered file."
+introduction: "A project from the template has one review index for its proof PDFs, print specimen, images and animations. Each picture uses the lattice of the typeface for its layout, and a checker examines each layout before DesignBot draws it. Git does not track a rendered file."
 background: [build, qa]
 next: [learning]
 ---
@@ -14,6 +14,7 @@ This chapter is a specification. The column State says what is built. Where it s
 
 | Output | Reader | Command | State |
 | --- | --- | --- | --- |
+| Combined review index | The designer | `make index` | Index of finished outputs |
 | Print and Full proofs, clean and with grid | The designer | `make proofs` | Four PDFs and a local index |
 | Individual proof | The designer checking selected pages | `make proof`, which runs `fgtools media --proof` | PDF |
 | Print specimen | A reader, on paper | `make specimen`, which runs `fgtools media --specimen` | Built |
@@ -21,7 +22,40 @@ This chapter is a specification. The column State says what is built. Where it s
 | Technical images | A reader of a README or an article | The format `glyph` of the media | Built, 1 format |
 | All of them | GitHub Pages | `make site`, which collects the rendered files with `fgtools site` | Built |
 
-DesignBot draws all of them. A glyph looks the same in the proof, in the specimen and in a video.
+DesignBot draws the proofs, specimen and media. A glyph looks the same in the proof, in the specimen and in a video.
+
+## The combined review index
+
+Open `output/index.html`. The page groups finished proofs, the print specimen, images, carousels and animations in columns. Each media format links its available canvases. You can play an animation or open the slides of a carousel from the page. `make index` only reads the finished assets and writes the page. Serve the whole output directory for a local HTTP preview.
+
+```sh
+python3 -m http.server 8770 --bind 127.0.0.1 --directory output
+```
+
+Open `http://127.0.0.1:8770/`. The same layout appears in the collected site at `output/site/index.html`.
+
+### Family proof sections
+
+A family can keep its own reading proofs, browser views or other review assets. Its rendering command writes files under `output/` and then runs `fgtools index`. This example registers a browser proof and the font it loads in the family’s existing `documentation/media/brand.toml`.
+
+```toml
+[[review.sections]]
+title = "Drawing review"
+description = "Inspect spacing and letter pairs."
+assets = ["proof/ReviewFont.ttf"]
+
+[review.sections.links]
+"proof/design.html" = "Letter pairs"
+```
+
+Paths start at `output/`. Use the actual names that the renderer writes. The shared index links completed pages, and `fgtools site` collects the family’s listed assets so those pages work in the packaged site. Standard proof filenames, the print specimen and rendered media are discovered automatically.
+
+If the family already uses the standard PDF filenames for its own editions, keep those URLs and direct the shared renderer to its own folder. Add this table before the first `[[review.sections]]` and register the existing family PDFs as links in a section.
+
+```toml
+[review]
+standard_dir = "proof/standard"
+```
 
 ## The layout system
 
@@ -101,7 +135,7 @@ The platforms change their safe areas each year, so they are data in `fgtools/me
 
 ## The print proof
 
-Run `make proofs` from the project root and open `output/proof/index.html`. Print and Full each come in two versions. Print gives you a light page with a family overview and reading samples the font can set. Full adds detailed checks on a dark background for screen review. The red-grid PDF of each has the same page sequence as its clean PDF, so you can check margins and alignment by page number. The index and PDF links work when you open the file directly.
+Run `make proofs` from the project root and open `output/index.html`. Print and Full each come in two versions. Print gives you a light page with a family overview and reading samples the font can set. Full adds detailed checks on a dark background for screen review. The red-grid PDF of each has the same page sequence as its clean PDF, so you can check margins and alignment by page number. The index and PDF links work when you open the file directly.
 
 The optional `PAGE` argument selects the extra diagnostic formats in Full. The individual proof command, `make proof`, also uses the page formats below.
 
@@ -131,6 +165,7 @@ To render part of a proof, specimen or media set, give the relevant command a pa
 
 | Wanted | Command |
 | --- | --- |
+| Refresh the review page from finished files | `make index` |
 | The names of the formats, the canvases and the pages | `make formats` |
 | Selected checks in Full, with the complete Print proof | `make proofs PAGE="spacing kerning"` |
 | Some pages of the individual proof | `make proof PAGE="spacing kerning"` |
@@ -144,7 +179,7 @@ To render part of a proof, specimen or media set, give the relevant command a pa
 | The pictures with the lattice drawn on them | `make media LATTICE=1` |
 | A copy of a default format, to change it for this font | `make copy-format FORMAT=words` |
 
-A part of the proof or of the specimen is written to the file of the whole one. Each `make` target builds the fonts first. `.venv/bin/fgtools media` with the same names renders the fonts that exist, without a build.
+A part of the proof or of the specimen is written to the file of the whole one. The render targets build the font first by default. With a current font build, `make media NO_BUILD=1 FORMAT=weight-axis CANVAS=portrait` renders just the portrait animation and refreshes the combined index. Existing proofs and other canvases stay available.
 
 The last line of each command is `Open:` and the file to look at: the review page of the media, the PDF of the proof or the specimen, a picture or the diff report. Most terminals open the link with a Command-click.
 
@@ -187,4 +222,4 @@ Each platform encodes a file again. The export for a platform follows from the c
 
 Mastodon encodes video at a low bit rate that damages thin strokes, so a still image is better there.
 
-If the family has DesignBot scripts in `documentation/media/x/animations/`, run `make x-animation` and then `make proofs` to include the resulting `output/x/*.mp4` clips in the local index. The template also renders these scripts when making the full media set or site. Virtua Grotesk’s `make x-animation` renders clean, red-grid and CRT versions. The specimen index lists all three under X Animations. Its DesignBot script uses `renderer.set_crt(true)` for the CRT export.
+If the family has DesignBot scripts in `documentation/media/x/animations/`, run `make x-animation` for all scripts. To render one with existing fonts, use its filename without the `.rs` suffix, for example `make x-animation NO_BUILD=1 ANIMATION=weight-axis`. After rendering, the target refreshes the combined index with the finished `output/x/*.mp4` clips. The template also renders these scripts when making the full media set or site. Virtua Grotesk can further select `VARIANT=clean`, `grid` or `crt`. Its DesignBot script uses `renderer.set_crt(true)` for the CRT export.

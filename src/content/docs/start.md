@@ -28,8 +28,11 @@ next: [specimen, sources]
 Work on a branch of the family’s own repository. The shared tools expect `sources/config.yaml` to name the family’s UFO or designspace. Point the build recipe at its existing sources and keep the design settings and Git history. `make customize` is a one-time step for an unnamed starter.
 
 1. Compare the family’s Makefile and requirements files with the current template. Bring over the template’s setup recipe and its fgtools commit in both `requirements.in` and `requirements.txt`. Run `make setup`. It verifies the installed Git commit even when the old and new packages share a version number. Families with a custom setup can [update the pin directly](/docs/fgtools/#the-pin).
-2. Bring over the proof target and the site target’s proof dependency. Preserve any family-specific proof command, sample text, brand and custom layouts. You can also try the shared command directly after `make build` with `.venv/bin/fgtools proofs`. If a family already writes these proof filenames, render the two versions in separate worktrees to compare them.
-3. Run `make proofs` with a fresh build. Open `output/proof/index.html` and read the Print and Full PDFs, each with and without its grid. If the family publishes on Pages, run `make site` locally and check the proof links and the existing specimen from the site index.
+2. Bring over the template’s `make index` target and call the shared index command after each family render. Keep the family’s renderer, sample text, brand and custom layout. If the family already uses the standard PDF filenames, keep its URLs and set `review.standard_dir` to `"proof/standard"` for the shared editions. List the family-specific proof links and assets in the existing `documentation/media/brand.toml`. See [Family proof sections](/docs/media/#family-proof-sections).
+3. Run `make proofs` from the family’s sources. Check all four standard PDFs and the family editions in `output/index.html`. Then use one of the family’s existing assets to test a targeted render. For example, Blocksync can rebuild one portrait animation with `make media NO_BUILD=1 FORMAT=weight-axis CANVAS=portrait`. Reopen the same index and check that older renders are still listed. `make index` on its own refreshes the page from files on disk.
+4. If the family publishes on Pages, run `make site` locally. Open `output/site/index.html` and follow the proof, image and animation links. A browser proof should load its own font at the packaged location.
+
+Use the template’s tested pin for each family you migrate. The [shared-tool workflow](/docs/fgtools/#a-change-to-a-tool) describes how to find older pins and roll updates through the repositories.
 
 ## Start from a specimen image with an agent
 
