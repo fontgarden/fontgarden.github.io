@@ -40,8 +40,8 @@ Most tools only read the UFO sources. These commands change them, and say so: `f
 | `fgtools media` | `make media`, `make copy-format` | Renders the marketing media of the project: each format on each of its canvases, as images, carousels and video. Every picture is laid out on the lattice of the typeface and checked before DesignBot draws it. `make specimen` runs it with `--specimen` and writes the print specimen, and `make proof` runs it with `--proof` and writes the print proof. Each is one PDF of A4 pages. The canvases and the default formats are in fgtools. The brand of the font and the formats of this font only are in the project. |
 | `fgtools proofs` | `make proofs` | Writes Print and Full proofs, each clean and with a red grid, and a local index at `output/proof/index.html`. Optional page names select the diagnostic pages in Full. |
 | `fgtools index` | `make index` | Indexes the finished proofs, specimen, marketing media and family pages at `output/index.html`. It reads existing files and can also run before the first render. |
-| `fgtools workflow-status` | | Compares the fgtools pins in named project checkouts with the template’s pin. |
-| `fgtools site` | `make site` | The command packages existing proofs, family pages, specimen and media with their shared index in `output/site/`. The Make target renders the collections first for Pages. |
+| `fgtools workflow-status` | | Checks each project’s requirements, installed Git revision and media catalog against the template. |
+| `fgtools site` | `make site` | The command packages existing proofs, family pages, specimen and media with their shared index in `output/site/`. Use `make release-site` to render the collections before packaging. |
 | `fgtools proof-web` | `make proof-web` | Serves the font beside the reference fonts in a browser. |
 | `fgtools draft-weights` | `make masters` in Virtua Grotesk | Drafts the masters of more weights, for example Thin and Black, from two masters and the stroke targets in `CONTEXT.md`. Writes to `output/weights/`. With `--write`, updates the calculated glyphs of these masters in `sources/` and keeps the glyphs that a person corrected. |
 | `fgtools draft-optical-size` | `make masters` in Virtua Grotesk | Drafts the masters of the large optical size from the masters of the small one, with the spacing rule in `CONTEXT.md`. Writes to `output/optical-size/`, and to `sources/` with `--write`. |
@@ -91,11 +91,11 @@ See [Update an existing family](/docs/start/#update-an-existing-family) for the 
 
    Open both pages and check the family-specific links. Test a fresh project from the template as well. Render one format, then confirm that the page still links the other existing files.
 3. After the shared revision is available, pin the tested commit in both template requirements files. Bring that pin into family repositories as they are updated. Use the [existing-family procedure](/docs/start/#update-an-existing-family) to preserve each family’s work.
-4. From a project with the new tools installed, audit the checkouts you want to compare. Supply the paths for your machine. The command reads their pins and leaves the checkouts alone.
+4. From a project with the new tools installed, audit the checkouts you want to compare. Supply the paths for your machine. The command reads the pins and inspects each project’s virtual environment.
 
    ```sh
    .venv/bin/fgtools workflow-status --template ../font-project-template ../blocksync ../virtua-grotesk
    ```
 
-   A matching pin confirms the shared software revision. Also check each family’s actual index and custom links after an update.
+   A match requires both requirements files, an installed distribution from the expected Git repository and commit, and intact shared layouts with valid family registrations. Missing environments and editable installations are reported. If the template has a virtual environment, its installed catalog is compared too. Check each family's packaged index and custom links after an update.
 5. Update the chapter of this guide that describes the command.
